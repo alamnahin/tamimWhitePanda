@@ -79,7 +79,7 @@ class VideoAnalyzer:
             
             frame_idx += 1
         
-        return np.mean(motion_scores) if motion_scores else 0.0
+        return float(np.mean(motion_scores)) if motion_scores else 0.0
     
     def detect_text(self):
         self.cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
@@ -170,9 +170,9 @@ class VideoAnalyzer:
         
         results = {
             "video_path": str(self.video_path),
-            "duration": round(self.duration, 2),
-            "total_frames": self.total_frames,
-            "fps": round(self.fps, 2)
+            "duration": float(round(self.duration, 2)),
+            "total_frames": int(self.total_frames),
+            "fps": float(round(self.fps, 2))
         }
         
         print("\nDetecting shot cuts...")
@@ -182,19 +182,19 @@ class VideoAnalyzer:
         
         print("\nAnalyzing motion...")
         avg_motion = self.analyze_motion()
-        results["average_motion"] = round(avg_motion, 4)
+        results["average_motion"] = float(round(avg_motion, 4))
         print(f"Average motion score: {avg_motion:.4f}")
         
         print("\nDetecting text...")
         text_ratio, keywords = self.detect_text()
-        results["text_present_ratio"] = round(text_ratio, 4)
+        results["text_present_ratio"] = float(round(text_ratio, 4))
         results["detected_keywords"] = keywords
         print(f"Text presence ratio: {text_ratio:.4f}")
         print(f"Keywords: {keywords}")
         
         print("\nDetecting objects and people...")
         person_ratio, people, objects = self.detect_objects_and_people()
-        results["person_vs_object_ratio"] = round(person_ratio, 4)
+        results["person_vs_object_ratio"] = float(round(person_ratio, 4))
         results["people_detected"] = people
         results["objects_detected"] = objects
         print(f"Person ratio: {person_ratio:.4f} ({people} people, {objects} objects)")

@@ -1,1 +1,11 @@
 /env
+*.names
+*.json
+*mp4
+*.cfg
+*.log
+*.ckpt
+*.pth
+*.onnx
+*.h5
+*.weights
