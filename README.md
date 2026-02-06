@@ -1,6 +1,6 @@
 # Video Feature Extraction Tool
 
-A Python tool for analyzing local video files and extracting visual and temporal features including shot cuts, motion analysis, text detection, and object recognition.
+A full-stack web application for analyzing video files and extracting visual and temporal features including shot cuts, motion analysis, text detection, and object recognition.
 
 ## Features
 
@@ -11,18 +11,42 @@ This tool implements four key video analysis features:
 3. **Text Detection (OCR)** - Detects text presence and extracts common keywords using Tesseract
 4. **Object vs Person Dominance** - Calculates ratio of people versus objects using YOLOv3
 
-## Requirements
+## Tech Stack
+
+**Backend:**
+- Python 3.11
+- Flask (REST API)
+- OpenCV, NumPy, pytesseract
+- YOLOv3 for object detection
+
+**Frontend:**
+- HTML5, CSS3, JavaScript
+- Drag & drop file upload
+- Real-time progress tracking
+
+## Local Development
+
+### Prerequisites
 
 - Python 3.7+
-- OpenCV
-- NumPy
-- pytesseract
-- Tesseract OCR (system installation required)
+- Tesseract OCR
 
 ### Installing Dependencies
 
 First, install the required Python packages:
 
+```bash
+pip install -r requirements.txt
+```
+
+For Tesseract OCR, you'll need to install it separately:
+
+**macOS:**
+```bash
+brew install tesseract
+```
+
+**Linux:**
 ```bash
 pip install -r requirements.txt
 ```
@@ -42,7 +66,7 @@ sudo apt-get install tesseract-ocr
 **Windows:**
 Download from: https://github.com/UB-Mannheim/tesseract/wiki
 
-### YOLO Setup (Optional but Recommended)
+### YOLO Setup
 
 For object detection to work, download the YOLOv3 files:
 
@@ -52,71 +76,121 @@ wget https://raw.githubusercontent.com/pjreddie/darknet/master/cfg/yolov3.cfg
 wget https://raw.githubusercontent.com/pjreddie/darknet/master/data/coco.names
 ```
 
-Place these files in the same directory as the script. If YOLO files are not found, the tool will skip object detection and continue with other features.
+### Run the Web Application
 
-## Usage
+Start the Flask server:
 
-Run the analyzer on a video file:
+```bash
+python app.py
+```
+
+Open your browser and navigate to `http://localhost:8000`
+
+### Command Line Usage
+
+You can also use the standalone analyzer:
 
 ```bash
 python video_analyzer.py path/to/your/video.mp4
 ```
 
-The tool will process the video and generate a JSON file with the analysis results.
+## Deploying to Render (Free)
 
-### Example Output
+### Step 1: Create a GitHub Repository
 
+1. Initialize git in your project folder:
+```bash
+git init
+git add .
+git commit -m "Initial commit"
+```
+
+2. Create a new repository on GitHub
+
+3. Push your code:
+```bash
+git remote add origin https://github.com/yourusername/video-analyzer.git
+git push -u origin main
+```
+
+### Step 2: Deploy on Render
+
+1. Go to https://render.com and sign up/login
+2. Click "New +" and select "Web Service"
+3. Connect your GitHub repository
+4. Render will auto-detect the settings from render.yaml
+5. Click "Create Web Service"
+
+The build script will automatically:
+- Install all Python dependencies
+- Install Tesseract OCR
+- Download YOLO model files
+- Start the web server
+
+Your app will be live at: `https://your-app-name.onrender.com`
+
+### Important Notes for Render
+
+- Free tier may spin down after inactivity (cold starts take ~30s)
+- File uploads have size limits on free tier
+- Video processing is CPU-intensive and may timeout on very large files
+
+## API Endpoints
+
+### POST /api/analyze
+Upload and analyze a video file
+
+**Request:**
+- Method: POST
+- Content-Type: multipart/form-data
+- Body: video file (max 500MB)
+
+**Response:**
 ```json
 {
-  "video_path": "sample_video.mp4",
+  "video_path": "sample.mp4",
   "duration": 30.5,
   "total_frames": 915,
   "fps": 30.0,
   "shot_cuts": 12,
   "average_motion": 2.3456,
   "text_present_ratio": 0.15,
-  "detected_keywords": ["hello", "world", "news"],
+  "detected_keywords": ["hello", "world"],
   "person_vs_object_ratio": 0.65,
   "people_detected": 45,
   "objects_detected": 24
 }
 ```
 
+### GET /api/health
+Health check endpoint
+
 ## How It Works
 
 ### Shot Cut Detection
-The tool samples frames at regular intervals and compares consecutive frames using absolute difference. When the mean difference exceeds a threshold, it's counted as a shot cut.
+Samples frames at regular intervals and compares consecutive frames using absolute difference. When the mean difference exceeds a threshold, it's counted as a shot cut.
 
 ### Motion Analysis
-Using OpenCV's Farneback optical flow algorithm, the tool calculates motion vectors between consecutive frames and averages the magnitude to produce a motion score.
+Uses OpenCV's Farneback optical flow algorithm to calculate motion vectors between consecutive frames and averages the magnitude.
 
 ### Text Detection
-Frames are sampled and processed through Tesseract OCR. The tool calculates the ratio of frames containing text and extracts the most common keywords found.
+Frames are processed through Tesseract OCR. Calculates the ratio of frames containing text and extracts common keywords.
 
 ### Object Detection
-YOLOv3 is used to detect and classify objects in sampled frames. The tool specifically tracks people versus other objects to calculate dominance ratios.
+YOLOv3 detects and classifies objects in sampled frames, tracking people versus other objects to calculate dominance ratios.
 
 ## Performance Notes
 
 - Processing time depends on video length and resolution
-- The tool uses frame sampling to improve performance (configurable via sample_rate parameter)
-- For long videos, analysis may take several minutes
+- Frame sampling improves performance (configurable via sample_rate)
 - YOLO detection is the most computationally intensive feature
-
-## Customization
-
-You can adjust the sampling rate by modifying the `sample_rate` parameter when creating a VideoAnalyzer instance:
-
-```python
-analyzer = VideoAnalyzer(video_path, sample_rate=60)  # Sample every 60 frames
-```
+- Typical processing: ~1-2 minutes for a 30-second video
 
 ## Troubleshooting
 
 **"Could not open video file" error:**
 - Verify the video file path is correct
 - Ensure the video codec is supported by OpenCV
-
 **Tesseract not found:**
 - Make sure Tesseract is installed on your system
 - On some systems, you may need to set the path: `pytesseract.pytesseract.tesseract_cmd = r'/path/to/tesseract'`

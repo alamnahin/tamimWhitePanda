@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Analyzer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Video Content Analyzer</h1>
+            <p>Upload a video to analyze motion, detect text, objects, and scene cuts</p>
+        </header>
+
+        <div class="upload-section">
+            <div class="drop-zone" id="dropZone">
+                <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p class="drop-text">Drag & drop your video here</p>
+                <p class="or-text">or</p>
+                <button class="browse-btn" onclick="document.getElementById('fileInput').click()">Browse Files</button>
+                <input type="file" id="fileInput" accept="video/mp4,video/avi,video/mov,video/x-matroska,video/webm"
+                    hidden>
+                <p class="supported-formats">Supported: MP4, AVI, MOV, MKV, WEBM (Max 500MB)</p>
+            </div>
+
+            <div class="progress-section" id="progressSection" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <p class="progress-text" id="progressText">Analyzing video...</p>
+            </div>
+        </div>
+
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h2>Analysis Results</h2>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🎬</div>
+                    <div class="stat-content">
+                        <span class="stat-label">Duration</span>
+                        <span class="stat-value" id="duration">-</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">📹</div>
+                    <div class="stat-content">
+                        <span class="stat-label">Total Frames</span>
+                        <span class="stat-value" id="frames">-</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">✂️</div>
+                    <div class="stat-content">
+                        <span class="stat-label">Shot Cuts</span>
+                        <span class="stat-value" id="shotCuts">-</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🏃</div>
+                    <div class="stat-content">
+                        <span class="stat-label">Motion Score</span>
+                        <span class="stat-value" id="motion">-</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="details-grid">
+                <div class="detail-card">
+                    <h3>Text Detection</h3>
+                    <div class="detail-content">
+                        <p><strong>Text Presence:</strong> <span id="textRatio">-</span></p>
+                        <p><strong>Keywords:</strong> <span id="keywords">-</span></p>
+                    </div>
+                </div>
+
+                <div class="detail-card">
+                    <h3>Object Detection</h3>
+                    <div class="detail-content">
+                        <p><strong>People Detected:</strong> <span id="people">-</span></p>
+                        <p><strong>Objects Detected:</strong> <span id="objects">-</span></p>
+                        <p><strong>Person Ratio:</strong> <span id="personRatio">-</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="json-output">
+                <h3>Raw JSON Output</h3>
+                <button class="copy-btn" onclick="copyJSON()">Copy JSON</button>
+                <pre id="jsonOutput"></pre>
+            </div>
+
+            <button class="analyze-another-btn" onclick="resetAnalyzer()">Analyze Another Video</button>
+        </div>
+
+        <div class="error-section" id="errorSection" style="display: none;">
+            <div class="error-message">
+                <h3>Error</h3>
+                <p id="errorText"></p>
+                <button class="retry-btn" onclick="resetAnalyzer()">Try Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
